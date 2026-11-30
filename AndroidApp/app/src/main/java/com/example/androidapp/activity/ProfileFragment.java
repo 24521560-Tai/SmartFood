@@ -78,11 +78,11 @@ public class ProfileFragment extends Fragment {
             registerForActivityResult(
                     new ActivityResultContracts.GetContent(),
                     uri -> {
+                        android.util.Log.d("AvatarDebug", "4. Kết quả uri = " + uri);
 
                         if (uri != null) {
                             uploadAvatar(uri);
                         }
-
                     }
             );
 
@@ -94,7 +94,7 @@ public class ProfileFragment extends Fragment {
             @Nullable Bundle savedInstanceState) {
 
         View view = inflater.inflate(
-                R.layout.fragment_profile,
+                R.layout.activity_profile,
                 container,
                 false
         );
@@ -420,7 +420,15 @@ public class ProfileFragment extends Fragment {
         );
     }
     private void openGallery() {
-        galleryLauncher.launch("image/*");
+        try {
+            android.util.Log.d("AvatarDebug", "2. Gọi launch()");
+            galleryLauncher.launch("image/*");
+        } catch (Exception e) {
+            android.util.Log.e("AvatarDebug", "3. Mở thư viện thất bại", e);
+            Toast.makeText(requireContext(),
+                    "Không mở được thư viện: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
     }
     private void showAvatarDialog() {
 
@@ -485,6 +493,8 @@ public class ProfileFragment extends Fragment {
 
         // Chọn ảnh từ thư viện
         btnChooseGallery.setOnClickListener(v -> {
+            Toast.makeText(requireContext(), "Đã bấm nút thư viện", Toast.LENGTH_SHORT).show();
+            android.util.Log.e("AvatarDebug", "1. Bấm nút thư viện");
             dialog.dismiss();
             openGallery();
         });
@@ -493,13 +503,9 @@ public class ProfileFragment extends Fragment {
         // =========================
 
         carrot.setOnClickListener(v -> {
-
+            Toast.makeText(requireContext(), "Test: bấm carrot", Toast.LENGTH_SHORT).show();
             selectedAvatar[0] = "avatar_carrot";
-
-            selectAvatarView(
-                    carrot,
-                    avatarViews
-            );
+            selectAvatarView(carrot, avatarViews);
         });
 
 

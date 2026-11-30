@@ -27,7 +27,22 @@ import com.google.android.material.textfield.TextInputEditText;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import android.content.ContentResolver;
+import android.net.Uri;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+
+import com.bumptech.glide.Glide;
+import com.example.androidapp.model.AvatarUploadResponse;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 public class ProfileActivity extends AppCompatActivity {
 
     // =========================
@@ -52,6 +67,19 @@ public class ProfileActivity extends AppCompatActivity {
 
     private UserApi userApi;
     private TokenManager tokenManager;
+
+    private final ActivityResultLauncher<String> galleryLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.GetContent(),
+                    uri -> {
+
+                        android.util.Log.e("AvatarDebug", "4. Kết quả uri = " + uri);
+
+                        if (uri != null) {
+                            uploadAvatar(uri);
+                        }
+                    }
+            );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -341,6 +369,23 @@ public class ProfileActivity extends AppCompatActivity {
 
         // Avatar được chọn tạm thời
         final String[] selectedAvatar = {currentAvatar};
+
+        View btnChooseGallery =
+                dialogView.findViewById(R.id.btnChooseGallery);
+
+        btnChooseGallery.setOnClickListener(v -> {
+
+            Toast.makeText(
+                    this,
+                    "Đã bấm nút thư viện",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            android.util.Log.e("AvatarDebug", "1. Bấm nút thư viện");
+
+            dialog.dismiss();
+            openGallery();
+        });
 
         // =========================
         // CLICK AVATAR
@@ -732,6 +777,24 @@ public class ProfileActivity extends AppCompatActivity {
             imgProfileAvatar.setImageResource(R.drawable.avatar_carrot);
             return;
         }
+        // Avatar do người dùng upload (đường dẫn server hoặc URL đầy đủ)
+        if (avatar.startsWith("/uploads/avatars/")
+                || avatar.startsWith("http://")
+                || avatar.startsWith("https://")) {
+
+            String imageUrl = avatar.startsWith("http")
+                    ? avatar
+                    : ApiClient.BASE_URL + avatar.substring(1);
+
+            Glide.with(this)
+                    .load(imageUrl)
+                    .circleCrop()
+                    .placeholder(R.drawable.avatar_carrot)
+                    .error(R.drawable.avatar_carrot)
+                    .into(imgProfileAvatar);
+
+            return;
+        }
 
         switch (avatar) {
 
@@ -768,5 +831,190 @@ public class ProfileActivity extends AppCompatActivity {
                 imgProfileAvatar.setImageResource(R.drawable.avatar_carrot);
                 break;
         }
+    }
+
+    private void openGallery() {
+
+        try {
+            android.util.Log.e("AvatarDebug", "2. Gọi launch()");
+            galleryLauncher.launch("image/*");
+
+        } catch (Exception e) {
+
+            android.util.Log.e("AvatarDebug", "3. Mở thư viện thất bại", e);
+
+            Toast.makeText(
+                    this,
+                    "Không mở được thư viện: " + e.getMessage(),
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    // =====================================================
+    // TẠO FILE TẠM TỪ ẢNH ĐÃ CHỌN
+    // =====================================================
+
+    private File createAvatarTempFile(Uri uri) throws Exception {
+
+        ContentResolver resolver = getContentResolver();
+
+        String mimeType = resolver.getType(uri);
+
+        if (mimeType == null ||
+                (!mimeType.equals("image/jpeg")
+                        && !mimeType.equals("image/png")
+                        && !mimeType.equals("image/webp"))) {
+
+            throw new Exception("Định dạng ảnh không được hỗ trợ.");
+        }
+
+        String extension;
+
+        if (mimeType.equals("image/png")) {
+            extension = ".png";
+        } else if (mimeType.equals("image/webp")) {
+            extension = ".webp";
+        } else {
+            extension = ".jpg";
+        }
+
+        File tempFile = File.createTempFile(
+                "avatar_",
+                extension,
+                getCacheDir()
+        );
+
+        try (
+                InputStream inputStream = resolver.openInputStream(uri);
+                FileOutputStream outputStream = new FileOutputStream(tempFile)
+        ) {
+            if (inputStream == null) {
+                throw new Exception("Không thể đọc ảnh đã chọn.");
+            }
+
+            byte[] buffer = new byte[8192];
+            int bytesRead;
+            long totalBytes = 0;
+
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+
+                totalBytes += bytesRead;
+
+                // Giới hạn dung lượng 5 MB
+                if (totalBytes > 5 * 1024 * 1024) {
+                    throw new Exception("Ảnh không được vượt quá 5 MB.");
+                }
+
+                outputStream.write(buffer, 0, bytesRead);
+            }
+
+        } catch (Exception e) {
+
+            if (tempFile.exists()) {
+                tempFile.delete();
+            }
+
+            throw e;
+        }
+
+        return tempFile;
+    }
+
+    // =====================================================
+    // UPLOAD AVATAR
+    // =====================================================
+
+    private void uploadAvatar(Uri uri) {
+
+        try {
+            File tempFile = createAvatarTempFile(uri);
+
+            uploadAvatarFile(uri, tempFile);
+
+        } catch (Exception e) {
+
+            if (isFinishing() || isDestroyed()) return;
+
+            Toast.makeText(
+                    this,
+                    e.getMessage(),
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private void uploadAvatarFile(Uri uri, File tempFile) {
+
+        String mimeType = getContentResolver().getType(uri);
+
+        RequestBody requestBody = RequestBody.create(
+                tempFile,
+                MediaType.parse(mimeType)
+        );
+
+        MultipartBody.Part imagePart =
+                MultipartBody.Part.createFormData(
+                        "image",
+                        tempFile.getName(),
+                        requestBody
+                );
+
+        userApi.uploadAvatar(imagePart).enqueue(
+                new Callback<AvatarUploadResponse>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<AvatarUploadResponse> call,
+                            Response<AvatarUploadResponse> response) {
+
+                        if (tempFile.exists()) {
+                            tempFile.delete();
+                        }
+
+                        if (isFinishing() || isDestroyed()) return;
+
+                        if (response.isSuccessful()
+                                && response.body() != null) {
+
+                            currentAvatar = response.body().getAvatar();
+
+                            setAvatar(currentAvatar);
+
+                            Toast.makeText(
+                                    ProfileActivity.this,
+                                    "Cập nhật ảnh đại diện thành công!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                        } else {
+
+                            Toast.makeText(
+                                    ProfileActivity.this,
+                                    "Upload thất bại: HTTP " + response.code(),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<AvatarUploadResponse> call,
+                            Throwable t) {
+
+                        if (tempFile.exists()) {
+                            tempFile.delete();
+                        }
+
+                        if (isFinishing() || isDestroyed()) return;
+
+                        Toast.makeText(
+                                ProfileActivity.this,
+                                "Lỗi kết nối: " + t.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                }
+        );
     }
 }
