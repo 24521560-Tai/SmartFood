@@ -73,8 +73,6 @@ public class ProfileActivity extends AppCompatActivity {
                     new ActivityResultContracts.GetContent(),
                     uri -> {
 
-                        android.util.Log.e("AvatarDebug", "4. Kết quả uri = " + uri);
-
                         if (uri != null) {
                             uploadAvatar(uri);
                         }
@@ -374,15 +372,6 @@ public class ProfileActivity extends AppCompatActivity {
                 dialogView.findViewById(R.id.btnChooseGallery);
 
         btnChooseGallery.setOnClickListener(v -> {
-
-            Toast.makeText(
-                    this,
-                    "Đã bấm nút thư viện",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            android.util.Log.e("AvatarDebug", "1. Bấm nút thư viện");
-
             dialog.dismiss();
             openGallery();
         });
@@ -836,12 +825,10 @@ public class ProfileActivity extends AppCompatActivity {
     private void openGallery() {
 
         try {
-            android.util.Log.e("AvatarDebug", "2. Gọi launch()");
+
             galleryLauncher.launch("image/*");
 
         } catch (Exception e) {
-
-            android.util.Log.e("AvatarDebug", "3. Mở thư viện thất bại", e);
 
             Toast.makeText(
                     this,

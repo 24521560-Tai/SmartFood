@@ -114,7 +114,7 @@ public class FoodInventoryAdapter
 
             // Đường dẫn ảnh lưu trên Backend
             if (imageUrl.startsWith("/")) {
-                imageUrl = "http://10.0.223.26:5222" + imageUrl;
+                imageUrl = "http://172.30.45.31:5222" + imageUrl;
             }
 
             Glide.with(holder.itemView.getContext())

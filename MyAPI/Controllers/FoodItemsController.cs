@@ -509,5 +509,66 @@ namespace MyAPI.Controllers
             return Ok(result);
         }
 
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteFoodItem(int id)
+        {
+            // 1. Lấy User ID từ JWT
+            var userIdClaim = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier
+            );
+
+            if (userIdClaim == null ||
+                !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            // 2. Tìm thực phẩm thuộc kho của người dùng
+            var foodItem = await _context.FoodItems
+                .FirstOrDefaultAsync(fi =>
+                    fi.Id == id && fi.UserId == userId
+                );
+
+            // 3. Không tìm thấy
+            if (foodItem == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy thực phẩm."
+                });
+            }
+
+            // 4. Lưu đường dẫn ảnh riêng trước khi xóa
+            var imageUrl = foodItem.CustomImageUrl;
+
+            // 5. Xóa thực phẩm khỏi kho
+            _context.FoodItems.Remove(foodItem);
+            await _context.SaveChangesAsync();
+
+            // 6. Xóa file ảnh riêng nếu có
+            if (!string.IsNullOrEmpty(imageUrl) &&
+                imageUrl.StartsWith("/uploads/food-items/"))
+            {
+                var fileName = Path.GetFileName(imageUrl);
+
+                var imagePath = Path.Combine(
+                    _environment.WebRootPath,
+                    "uploads",
+                    "food-items",
+                    fileName
+                );
+
+                if (System.IO.File.Exists(imagePath))
+                {
+                    System.IO.File.Delete(imagePath);
+                }
+            }
+
+            return Ok(new
+            {
+                message = "Đã xóa thực phẩm khỏi kho."
+            });
+        }
+
     }
 }

@@ -37,6 +37,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 import android.content.Intent;
+import com.bumptech.glide.Glide;
 public class HomeFragment extends Fragment {
 
     // Thông tin người dùng
@@ -207,9 +208,6 @@ public class HomeFragment extends Fragment {
 
         userApi = ApiClient.getUserApi(requireContext());
 
-        loadCurrentUser();
-
-
         // =========================
         // API THỰC PHẨM
         // =========================
@@ -219,7 +217,14 @@ public class HomeFragment extends Fragment {
 
         return view;
     }
+    @Override
+    public void onResume() {
+        super.onResume();
 
+        if (isAdded() && imgAvatar != null && userApi != null) {
+            loadCurrentUser();
+        }
+    }
 
     // =====================================================
     // LẤY DANH SÁCH THỰC PHẨM TỪ BACKEND
@@ -573,9 +578,16 @@ public class HomeFragment extends Fragment {
     // HIỂN THỊ AVATAR
     // =====================================================
 
+    // =====================================================
+// HIỂN THỊ AVATAR
+// =====================================================
+
     private void setAvatar(String avatar) {
 
-        if (avatar == null) {
+        // Avatar mặc định nếu dữ liệu rỗng
+        if (avatar == null || avatar.trim().isEmpty()) {
+
+            Glide.with(this).clear(imgAvatar);
 
             imgAvatar.setImageResource(
                     R.drawable.avatar_carrot
@@ -583,6 +595,31 @@ public class HomeFragment extends Fragment {
 
             return;
         }
+
+        avatar = avatar.trim();
+
+        // Trường hợp 1: Avatar do người dùng upload
+        if (avatar.startsWith("/uploads/avatars/")
+                || avatar.startsWith("http://")
+                || avatar.startsWith("https://")) {
+
+            String imageUrl = avatar.startsWith("http://")
+                    || avatar.startsWith("https://")
+                    ? avatar
+                    : ApiClient.BASE_URL + avatar.substring(1);
+
+            Glide.with(this)
+                    .load(imageUrl)
+                    .circleCrop()
+                    .placeholder(R.drawable.avatar_carrot)
+                    .error(R.drawable.avatar_carrot)
+                    .into(imgAvatar);
+
+            return;
+        }
+
+        // Trường hợp 2: Avatar preset
+        Glide.with(this).clear(imgAvatar);
 
         switch (avatar) {
 

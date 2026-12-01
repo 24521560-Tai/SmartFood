@@ -1,2 +1,3 @@
 wwwroot\uploads\food-items\efbd4a41-dbbc-42d5-af21-733f7c850ad8.png
 wwwroot\uploads\food-items\6283736f-a4f3-427e-bbb9-2d58e3669db3.jpg
+wwwroot\uploads\avatars\e2aae538-7cf5-4493-959a-fb2e1f857506.jpg
