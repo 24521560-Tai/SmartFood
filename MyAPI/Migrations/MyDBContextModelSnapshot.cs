@@ -87,6 +87,11 @@ namespace MyAPI.Migrations
                         {
                             Id = 9,
                             Name = "Bánh kẹo"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "Khác"
                         });
                 });
 
@@ -256,6 +261,9 @@ namespace MyAPI.Migrations
 
                     b.Property<string>("Avatar")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
                         .IsRequired()

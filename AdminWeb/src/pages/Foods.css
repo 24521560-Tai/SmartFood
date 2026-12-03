@@ -1,0 +1,238 @@
+.foods-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ===== Thẻ thống kê ===== */
+.foods-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.foods-stat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-white);
+  border: 1px solid #e3e8e3;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.foods-stat-icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.foods-stat-label {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #607d8b;
+}
+
+.foods-stat-value {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ===== Thanh công cụ ===== */
+.foods-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.foods-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 360px;
+  max-width: 100%;
+  padding: 10px 14px;
+  background: var(--color-white);
+  border: 1px solid #e3e8e3;
+  border-radius: 10px;
+  color: #78909c;
+}
+
+.foods-search:focus-within {
+  border-color: var(--color-primary);
+}
+
+.foods-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.foods-filter {
+  padding: 10px 14px;
+  background: var(--color-white);
+  border: 1px solid #e3e8e3;
+  border-radius: 10px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.foods-count {
+  margin-left: auto;
+  font-size: 13px;
+  color: #78909c;
+}
+
+.foods-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.foods-add-btn:hover {
+  background: #256628;
+}
+
+/* ===== Bảng ===== */
+.foods-table-card {
+  background: var(--color-white);
+  border: 1px solid #e3e8e3;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.foods-table-scroll {
+  overflow-x: auto;
+}
+
+.foods-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 920px;
+}
+
+.foods-table th {
+  text-align: left;
+  padding: 14px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #546e7a;
+  background: #fafcfa;
+  border-bottom: 1px solid #e3e8e3;
+  white-space: nowrap;
+}
+
+.foods-table td {
+  padding: 12px 18px;
+  border-bottom: 1px solid #eef1ee;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.foods-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.foods-table tbody tr:hover {
+  background: #fafcfa;
+}
+
+.foods-image {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+}
+
+.foods-image.placeholder {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.foods-name {
+  font-weight: 600;
+}
+
+.foods-barcode {
+  font-family: Consolas, 'Courier New', monospace;
+  letter-spacing: 0.5px;
+}
+
+.category-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ===== Nút thao tác ===== */
+.foods-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.foods-action-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e3e8e3;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: #546e7a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.foods-action-btn:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.foods-action-btn.danger {
+  border-color: #ffcdd2;
+  background: #fff5f5;
+  color: #c62828;
+}
+
+.foods-action-btn.danger:hover {
+  background: #ffebee;
+}
+
+.foods-empty {
+  padding: 32px;
+  text-align: center;
+  color: #78909c;
+}
+
+@media (max-width: 640px) {
+  .foods-stats {
+    grid-template-columns: 1fr;
+  }
+}

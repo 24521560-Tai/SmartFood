@@ -74,7 +74,8 @@ namespace MyAPI.Database
     new Category { Id = 6, Name = "Đồ uống" },
     new Category { Id = 7, Name = "Đồ khô" },
     new Category { Id = 8, Name = "Gia vị" },
-    new Category { Id = 9, Name = "Bánh kẹo" }
+    new Category { Id = 9, Name = "Bánh kẹo" },
+    new Category { Id = 10, Name = "Khác" }
 );
         }
     }

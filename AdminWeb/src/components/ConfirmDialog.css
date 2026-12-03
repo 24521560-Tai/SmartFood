@@ -1,0 +1,74 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(38, 50, 56, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-white);
+  border-radius: 16px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+}
+
+.dialog-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #ffebee;
+  color: #c62828;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.dialog-message {
+  margin: 0 0 22px;
+  color: #546e7a;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.dialog-btn {
+  flex: 1;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dialog-btn.cancel {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.dialog-btn.cancel:hover {
+  background: #e3e8e3;
+}
+
+.dialog-btn.danger {
+  background: #c62828;
+  color: var(--color-white);
+}
+
+.dialog-btn.danger:hover {
+  background: #b71c1c;
+}

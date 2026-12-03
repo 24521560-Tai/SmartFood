@@ -10,7 +10,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class ApiClient {
 
     public static final String BASE_URL =
-            "http://172.30.45.31:5222/";
+            "http://20.39.193.144:5000/";
 
     private static Retrofit retrofit;
 

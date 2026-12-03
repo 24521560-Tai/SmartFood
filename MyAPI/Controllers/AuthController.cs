@@ -378,10 +378,12 @@ namespace MyAPI.Controllers
                 }
 
                 // OTP chính xác -> tạo User thật
+                // OTP chính xác -> tạo User thật
                 var user = new User
                 {
                     Email = pending.Email,
-                    PasswordHash = pending.PasswordHash
+                    PasswordHash = pending.PasswordHash,
+                    CreatedAt = DateTime.Now
                 };
 
                 _context.Users.Add(user);
