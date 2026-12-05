@@ -1,13 +1,30 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using MyAPI.Configuration;
 using MyAPI.Database;
+using MyAPI.Services;
+using MyAPI.Services.Interfaces;
 using System;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.Configure<OllamaOptions>(
+    builder.Configuration.GetSection(OllamaOptions.SectionName));
+
+builder.Services.AddHttpClient("Ollama", (serviceProvider, client) =>
+{
+    var options = serviceProvider
+        .GetRequiredService<IOptions<OllamaOptions>>()
+        .Value;
+
+    client.BaseAddress = new Uri(options.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+});
+builder.Services.AddScoped<IAiRecipeService, AiRecipeService>();
 
 builder.WebHost.UseUrls("http://0.0.0.0:5222");
 // Add services to the container.
@@ -101,6 +118,7 @@ if (app.Environment.IsDevelopment())
 //hiện tại đang dùng HTTP qua LAN
 // app.UseHttpsRedirection();
 app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -1,7 +1,9 @@
+
 import { NavLink } from 'react-router-dom'
-import { Leaf, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { menuItems } from '../config/menu'
 import { useAuth } from '../context/useAuth'
+import logo from '../assets/smartfood-logo.webp'
 import './Sidebar.css'
 
 function Sidebar() {
@@ -10,15 +12,18 @@ function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <div className="sidebar-logo-icon">
-          <Leaf size={22} />
-        </div>
+        <img
+          src={logo}
+          alt="SmartFood Logo"
+          className="sidebar-logo-image"
+        />
         <span className="sidebar-logo-text">SmartFood</span>
       </div>
 
       <nav className="sidebar-nav">
         {menuItems.map((item) => {
           const Icon = item.icon
+
           return (
             <NavLink
               key={item.path}
@@ -35,11 +40,6 @@ function Sidebar() {
         })}
       </nav>
 
-      {/* Đăng xuất: xóa trạng thái đăng nhập, ProtectedRoute sẽ tự chuyển về /login */}
-      <button className="sidebar-logout" type="button" onClick={logout}>
-        <LogOut size={20} />
-        <span>Đăng xuất</span>
-      </button>
     </aside>
   )
 }

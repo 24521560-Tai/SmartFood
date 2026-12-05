@@ -76,3 +76,14 @@
   border-bottom: none;
   font-weight: 700;
 }
+
+.categories-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: #78909c;
+  font-size: 14px;
+}
+
+.categories-error {
+  color: #d32f2f;
+}

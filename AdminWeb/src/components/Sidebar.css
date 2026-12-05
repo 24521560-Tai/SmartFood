@@ -1,3 +1,4 @@
+
 .sidebar {
   width: 260px;
   flex-shrink: 0;
@@ -16,15 +17,11 @@
   padding: 4px 8px 24px;
 }
 
-.sidebar-logo-icon {
+.sidebar-logo-image {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: var(--color-primary);
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .sidebar-logo-text {
@@ -52,7 +49,6 @@
   transition: background 0.15s, color 0.15s;
 }
 
-/* Giữ icon không bị co lại khi tên menu dài và xuống dòng */
 .sidebar-link svg {
   flex-shrink: 0;
 }

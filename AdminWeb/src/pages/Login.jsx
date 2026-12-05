@@ -1,7 +1,9 @@
+
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { Leaf, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
+import logo from '../assets/smartfood-logo.webp'
 import './Login.css'
 
 function Login() {
@@ -12,7 +14,6 @@ function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Đã đăng nhập rồi thì không cần ở trang này nữa
   if (isAuthenticated) {
     return <Navigate to="/" replace />
   }
@@ -27,10 +28,11 @@ function Login() {
 
     setError('')
     setLoading(true)
+
     const result = await login(email, password)
+
     setLoading(false)
 
-    // Đăng nhập đúng thì không cần làm gì thêm: trang tự chuyển vào Dashboard
     if (!result.ok) {
       setError(result.message)
     }
@@ -40,10 +42,17 @@ function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-logo">
-          <Leaf size={30} />
+          <img
+            src={logo}
+            alt="SmartFood Logo"
+            className="login-logo-image"
+          />
         </div>
+
         <h1 className="login-title">SmartFood Admin</h1>
-        <p className="login-subtitle">Đăng nhập để quản trị hệ thống</p>
+        <p className="login-subtitle">
+          Đăng nhập để quản trị hệ thống
+        </p>
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="login-field">
@@ -52,7 +61,7 @@ function Login() {
               id="login-email"
               type="email"
               autoComplete="username"
-              placeholder="admin@smartfood.vn"
+              placeholder="Nhập email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
@@ -60,6 +69,7 @@ function Login() {
 
           <div className="login-field">
             <label htmlFor="login-password">Mật khẩu</label>
+
             <div className="login-password">
               <input
                 id="login-password"
@@ -69,6 +79,7 @@ function Login() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
+
               <button
                 type="button"
                 className="login-toggle"
@@ -82,7 +93,11 @@ function Login() {
 
           {error && <div className="login-error">{error}</div>}
 
-          <button type="submit" className="login-submit" disabled={loading}>
+          <button
+            type="submit"
+            className="login-submit"
+            disabled={loading}
+          >
             {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
         </form>

@@ -1,3 +1,4 @@
+
 import {
   LineChart,
   Line,
@@ -7,21 +8,43 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { userGrowth } from '../data/mockData'
 import './ChartCard.css'
 
-function UserGrowthChart() {
+function UserGrowthChart({ data = [] }) {
   return (
     <div className="chart-card">
       <h2 className="chart-card-title">Tăng trưởng người dùng</h2>
-      <p className="chart-card-subtitle">Tổng số người dùng trong 6 tháng gần nhất</p>
+      <p className="chart-card-subtitle">
+        Tổng số người dùng trong 6 tháng gần nhất
+      </p>
 
       <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={userGrowth} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+        <LineChart
+          data={data}
+          margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke="#e3e8e3" />
-          <XAxis dataKey="month" stroke="#78909c" tickLine={false} />
-          <YAxis stroke="#78909c" tickLine={false} axisLine={false} />
-          <Tooltip formatter={(value) => [value.toLocaleString('vi-VN'), 'Người dùng']} />
+
+          <XAxis
+            dataKey="month"
+            stroke="#78909c"
+            tickLine={false}
+          />
+
+          <YAxis
+            stroke="#78909c"
+            tickLine={false}
+            axisLine={false}
+            allowDecimals={false}
+          />
+
+          <Tooltip
+            formatter={(value) => [
+              value.toLocaleString('vi-VN'),
+              'Người dùng',
+            ]}
+          />
+
           <Line
             type="monotone"
             dataKey="users"

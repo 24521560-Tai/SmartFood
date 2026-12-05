@@ -18,6 +18,11 @@ namespace MyAPI.Database
         public DbSet<Food> Foods { get; set; }
         public DbSet<FoodItem> FoodItems { get; set; }
 
+        public DbSet<AiRecipe> AiRecipes { get; set; }
+        public DbSet<AiRecipeIngredient> AiRecipeIngredients { get; set; }
+        public DbSet<AiRecipeStep> AiRecipeSteps { get; set; }
+        public DbSet<AiRecipeSelectedFood> AiRecipeSelectedFoods { get; set; }
+
         protected override void OnModelCreating(
     ModelBuilder modelBuilder)
         {
@@ -64,6 +69,34 @@ namespace MyAPI.Database
                 .WithMany(c => c.CustomFoodItems)
                 .HasForeignKey(fi => fi.CustomCategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // User 1 - N AiRecipes
+            modelBuilder.Entity<AiRecipe>()
+                .HasOne(r => r.User)
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // AiRecipe 1 - N AiRecipeIngredients
+            modelBuilder.Entity<AiRecipeIngredient>()
+                .HasOne(i => i.Recipe)
+                .WithMany(r => r.Ingredients)
+                .HasForeignKey(i => i.RecipeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // AiRecipe 1 - N AiRecipeSteps
+            modelBuilder.Entity<AiRecipeStep>()
+                .HasOne(s => s.Recipe)
+                .WithMany(r => r.Steps)
+                .HasForeignKey(s => s.RecipeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // AiRecipe 1 - N AiRecipeSelectedFoods
+            modelBuilder.Entity<AiRecipeSelectedFood>()
+                .HasOne(f => f.Recipe)
+                .WithMany(r => r.SelectedFoods)
+                .HasForeignKey(f => f.RecipeId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Category>().HasData(
     new Category { Id = 1, Name = "Rau củ" },
