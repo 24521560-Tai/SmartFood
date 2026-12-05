@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- 1. NỘI DUNG BƯỚC CHẾ BIẾN -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top"
+        android:orientation="horizontal"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
+
+        <!-- Số thứ tự -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="12dp"
+            app:cardBackgroundColor="@color/recipe_background_light"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <TextView
+                android:id="@+id/tvStepNumber"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:textColor="@color/recipe_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="1" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Nội dung bên phải -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- Tên bước và thời gian -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvStepTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/recipe_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="Sơ chế nguyên liệu" />
+
+                <TextView
+                    android:id="@+id/tvStepDuration"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:textColor="#7C887C"
+                    android:textSize="12sp"
+                    tools:text="· 5 phút" />
+
+            </LinearLayout>
+
+            <!-- Hướng dẫn chi tiết -->
+            <TextView
+                android:id="@+id/tvStepDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/recipe_text_secondary"
+                android:textSize="14sp"
+                tools:text="Cắt 300g thịt gà thành miếng vừa ăn. Rửa 200g cà chua rồi cắt hạt lựu; thái 100g hành tây; băm nhỏ 10g tỏi." />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- 2. ĐƯỜNG PHÂN CÁCH -->
+    <View
+        android:id="@+id/dividerStep"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#EEEEEE" />
+
+</LinearLayout>

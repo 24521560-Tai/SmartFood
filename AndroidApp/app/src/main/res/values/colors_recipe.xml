@@ -1,0 +1,15 @@
+<resources>
+
+    <!-- Màu chủ đạo -->
+    <color name="recipe_primary">#2E7D32</color>
+    <color name="recipe_background_light">#E4F2E4</color>
+
+    <!-- Màu văn bản -->
+    <color name="recipe_text_primary">#202820</color>
+    <color name="recipe_text_secondary">#626D62</color>
+
+    <!-- Màu thành phần giao diện -->
+    <color name="recipe_favorite">#E85D75</color>
+    <color name="recipe_divider">#E1E8E1</color>
+
+</resources>

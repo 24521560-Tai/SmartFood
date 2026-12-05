@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    android:orientation="vertical">
+
+    <!-- 1. TÊN VÀ ĐỊNH LƯỢNG NGUYÊN LIỆU -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top"
+        android:orientation="horizontal"
+        android:paddingTop="12dp">
+
+        <!-- Tên nguyên liệu -->
+        <TextView
+            android:id="@+id/tvIngredientName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:textColor="@color/recipe_text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="Thịt gà" />
+
+        <!-- Định lượng cần thiết -->
+        <TextView
+            android:id="@+id/tvIngredientQuantity"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textColor="@color/recipe_text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="300g" />
+
+    </LinearLayout>
+
+    <!-- 2. TRẠNG THÁI TỒN KHO -->
+    <TextView
+        android:id="@+id/tvIngredientStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp"
+        android:textColor="@color/recipe_primary"
+        android:textSize="12sp"
+        tools:text="✓ Có đủ trong kho" />
+
+    <!-- 3. ĐƯỜNG PHÂN CÁCH -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#EEEEEE" />
+
+</LinearLayout>
