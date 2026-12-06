@@ -5,11 +5,11 @@
     android:id="@+id/cardFoodSelect"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="8dp"
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
     app:strokeColor="#E0E0E0"
     app:strokeWidth="1dp">
@@ -19,13 +19,13 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="8dp">
 
         <!-- Ảnh thực phẩm -->
         <ImageView
             android:id="@+id/imgFood"
-            android:layout_width="70dp"
-            android:layout_height="70dp"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:background="#E8F5E9"
             android:contentDescription="Ảnh thực phẩm"
             android:scaleType="centerCrop" />
@@ -34,7 +34,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -46,33 +46,33 @@
                 android:maxLines="1"
                 android:text="Cà chua"
                 android:textColor="#263238"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txtCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:text="Rau củ"
                 android:textColor="#78909C"
-                android:textSize="13sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/txtQuantity"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:text="Hiện có: 250 g"
                 android:textColor="#455A64"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Cột bên phải: checkbox + hạn sử dụng -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
@@ -83,16 +83,19 @@
                 android:layout_height="wrap_content"
                 android:clickable="false"
                 android:focusable="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
                 app:buttonTint="#2E7D32" />
 
             <TextView
                 android:id="@+id/txtExpiry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:text="Còn 1 ngày"
                 android:textColor="#D32F2F"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

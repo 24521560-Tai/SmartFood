@@ -4,8 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardCornerRadius="14dp"
+    android:layout_marginBottom="8dp"
+    app:cardCornerRadius="12dp"
     app:cardElevation="1dp"
     app:cardBackgroundColor="#FFFFFF">
 
@@ -14,13 +14,13 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="12dp">
+        android:padding="8dp">
 
         <!-- Ảnh thực phẩm -->
         <ImageView
             android:id="@+id/imgFood"
-            android:layout_width="70dp"
-            android:layout_height="70dp"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:background="#E8F5E9"
             android:scaleType="centerCrop"
             android:contentDescription="Ảnh thực phẩm"/>
@@ -30,7 +30,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="10dp"
             android:orientation="vertical">
 
             <TextView
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:text="Cà chua"
                 android:textColor="#263238"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"/>
@@ -48,19 +48,19 @@
                 android:id="@+id/txtCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:text="Rau củ"
                 android:textColor="#78909C"
-                android:textSize="13sp"/>
+                android:textSize="11sp"/>
 
             <TextView
                 android:id="@+id/txtQuantity"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:text="Số lượng: 5 quả"
                 android:textColor="#455A64"
-                android:textSize="13sp"/>
+                android:textSize="12sp"/>
 
         </LinearLayout>
 
@@ -69,9 +69,9 @@
             android:id="@+id/txtExpiry"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:text="Còn 1 ngày"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:textColor="#D32F2F"/>
 
