@@ -44,7 +44,6 @@ public class FoodInventoryFragment extends Fragment {
     private RecyclerView recyclerFoodItems;
     private RecyclerView recyclerCategories;
     private TextInputEditText edtSearchFood;
-    private MaterialButton btnAllCategories;
 
     private FoodInventoryAdapter adapter;
     private CategoryChipAdapter categoryAdapter;
@@ -108,7 +107,7 @@ public class FoodInventoryFragment extends Fragment {
         recyclerFoodItems = view.findViewById(R.id.recyclerFoodItems);
         recyclerCategories = view.findViewById(R.id.recyclerCategories);
         edtSearchFood = view.findViewById(R.id.edtSearchFood);
-        btnAllCategories = view.findViewById(R.id.btnAllCategories);
+
 
         // 2. Danh sách thực phẩm
         recyclerFoodItems.setLayoutManager(
@@ -230,30 +229,9 @@ public class FoodInventoryFragment extends Fragment {
         recyclerCategories.setAdapter(categoryAdapter);
 
         // Nút ☰: mở hộp thoại xem tất cả danh mục
-        btnAllCategories.setOnClickListener(v -> showAllCategoriesDialog());
+
     }
 
-    private void showAllCategoriesDialog() {
-        String[] items = categoryNames.toArray(new String[0]);
-
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Chọn danh mục")
-                .setSingleChoiceItems(
-                        items,
-                        categoryAdapter.getSelectedPosition(),
-                        (dialog, which) -> {
-                            categoryAdapter.setSelectedPosition(which);
-                            recyclerCategories.scrollToPosition(which);
-
-                            currentCategory = (which == 0) ? "" : categoryNames.get(which);
-                            applyFilter();
-
-                            dialog.dismiss();
-                        }
-                )
-                .setNegativeButton("Đóng", null)
-                .show();
-    }
 
     // ===== Lọc =====
 

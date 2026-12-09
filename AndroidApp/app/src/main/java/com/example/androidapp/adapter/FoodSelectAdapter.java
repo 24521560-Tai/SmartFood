@@ -15,7 +15,7 @@ import com.bumptech.glide.Glide;
 import com.example.androidapp.R;
 import com.example.androidapp.model.FoodItemResponse;
 import com.google.android.material.card.MaterialCardView;
-
+import com.example.androidapp.api.ApiClient;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -193,7 +193,7 @@ public class FoodSelectAdapter
 
             // Đường dẫn ảnh lưu trên Backend (giống adapter kho)
             if (imageUrl.startsWith("/")) {
-                imageUrl = "http://10.0.203.144:5222" + imageUrl;
+                imageUrl = ApiClient.BASE_URL + imageUrl.substring(1);
             }
 
             Glide.with(holder.itemView.getContext())

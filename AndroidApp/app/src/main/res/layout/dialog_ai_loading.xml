@@ -97,7 +97,25 @@
                     app:cardCornerRadius="5dp"
                     app:cardElevation="0dp"
                     app:strokeWidth="0dp" />
+
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelLoading"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="end"
+                android:layout_marginTop="20dp"
+                android:text="Hủy"
+                android:textAllCaps="false"
+                android:textColor="#2E7D32"
+                android:textSize="14sp"
+                app:backgroundTint="#E8F5E9"
+                app:cornerRadius="20dp"
+                app:elevation="0dp"
+                app:strokeWidth="0dp" />
         </LinearLayout>
+
     </com.google.android.material.card.MaterialCardView>
+
 </FrameLayout>

@@ -2,12 +2,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyAPI.Database;
+using MyAPI.DTO;
 using MyAPI.DTOs;
 using MyAPI.Model;
-using System.Security.Claims;
-using System.Net;
-using System.Text.Json;
 using System.Data;
+using System.Net;
+using System.Security.Claims;
+using System.Text.Json;
 
 namespace MyAPI.Controllers
 {
@@ -569,6 +570,156 @@ namespace MyAPI.Controllers
                 message = "Đã xóa thực phẩm khỏi kho."
             });
         }
+
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateFoodItem(
+            int id,
+            [FromBody] UpdateFoodItemRequest request)
+        {
+            // 1. Lấy User ID từ JWT
+            var userIdClaim = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier
+            );
+
+            if (userIdClaim == null ||
+                !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            // 2. Tìm thực phẩm thuộc kho của người dùng
+            var foodItem = await _context.FoodItems
+                .Include(fi => fi.Food)
+                    .ThenInclude(f => f!.Category)
+                .Include(fi => fi.CustomCategory)
+                .FirstOrDefaultAsync(fi =>
+                    fi.Id == id && fi.UserId == userId
+                );
+
+            if (foodItem == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy thực phẩm."
+                });
+            }
+
+            // 3. Kiểm tra dữ liệu chung
+            if (request.Quantity <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Số lượng phải lớn hơn 0."
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Unit))
+            {
+                return BadRequest(new
+                {
+                    message = "Đơn vị không được để trống."
+                });
+            }
+
+            if (request.Unit.Length > 50)
+            {
+                return BadRequest(new
+                {
+                    message = "Đơn vị không được vượt quá 50 ký tự."
+                });
+            }
+
+            // 4. Nếu là thực phẩm thêm thủ công
+            if (foodItem.FoodId == null)
+            {
+                if (string.IsNullOrWhiteSpace(request.Name))
+                {
+                    return BadRequest(new
+                    {
+                        message = "Tên thực phẩm không được để trống."
+                    });
+                }
+
+                if (request.Name.Trim().Length > 255)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Tên thực phẩm không được vượt quá 255 ký tự."
+                    });
+                }
+
+                // Kiểm tra danh mục nếu có chọn
+                if (request.CategoryId.HasValue)
+                {
+                    bool categoryExists = await _context.Categories
+                        .AnyAsync(c => c.Id == request.CategoryId.Value);
+
+                    if (!categoryExists)
+                    {
+                        return BadRequest(new
+                        {
+                            message = "Danh mục không tồn tại."
+                        });
+                    }
+                }
+
+                foodItem.CustomName = request.Name.Trim();
+                foodItem.CustomCategoryId = request.CategoryId;
+            }
+
+            // 5. Cập nhật các thông tin chung
+            foodItem.Quantity = request.Quantity;
+            foodItem.Unit = request.Unit.Trim();
+            foodItem.ExpiryDate = request.ExpiryDate;
+            foodItem.Note = request.Note?.Trim();
+
+            // 6. Lưu database
+            await _context.SaveChangesAsync();
+
+            // 7. Trả về thông tin mới nhất
+            await _context.Entry(foodItem)
+                .Reference(fi => fi.CustomCategory)
+                .LoadAsync();
+
+            var result = new
+            {
+                id = foodItem.Id,
+
+                name = foodItem.FoodId != null
+                    ? foodItem.Food!.Name
+                    : foodItem.CustomName,
+
+                categoryId = foodItem.FoodId != null
+                    ? foodItem.Food!.CategoryId
+                    : foodItem.CustomCategoryId,
+
+                categoryName = foodItem.FoodId != null
+                    ? foodItem.Food!.Category.Name
+                    : foodItem.CustomCategory?.Name,
+
+                imageUrl = foodItem.FoodId != null
+                    ? foodItem.Food!.ImageUrl
+                    : foodItem.CustomImageUrl,
+
+                quantity = foodItem.Quantity,
+                unit = foodItem.Unit,
+                expiryDate = foodItem.ExpiryDate,
+                note = foodItem.Note,
+                addedAt = foodItem.AddedAt,
+
+                barcode = foodItem.FoodId != null
+                    ? foodItem.Food!.Barcode
+                    : null
+            };
+
+            return Ok(new
+            {
+                message = "Cập nhật thực phẩm thành công.",
+                data = result
+            });
+        }
+
 
     }
 }

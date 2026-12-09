@@ -1,3 +1,4 @@
+
 package com.example.androidapp.activity;
 
 import android.animation.ObjectAnimator;
@@ -10,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.animation.ValueAnimator;
+import android.widget.Button;
 
 import com.example.androidapp.R;
 
@@ -18,27 +20,36 @@ import java.util.List;
 
 public class AiLoadingDialog {
 
+    public interface OnCancelListener {
+        void onCancel();
+    }
+
     private final Dialog dialog;
     private final View[] dots;
     private final List<ObjectAnimator> animators = new ArrayList<>();
+
+    private OnCancelListener onCancelListener;
 
     public AiLoadingDialog(Context context) {
         dialog = new Dialog(context);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_ai_loading);
 
-        // Không cho đóng khi bấm ra ngoài hoặc bấm nút Back lúc đang chờ
+        // Không cho đóng bằng Back hoặc bấm ra ngoài
         dialog.setCancelable(false);
         dialog.setCanceledOnTouchOutside(false);
 
         Window window = dialog.getWindow();
         if (window != null) {
-            // Nền trong suốt để thấy thẻ bo tròn, phía sau làm mờ
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setBackgroundDrawable(
+                    new ColorDrawable(Color.TRANSPARENT)
+            );
+
             window.setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
             );
+
             window.setDimAmount(0.5f);
         }
 
@@ -47,16 +58,32 @@ public class AiLoadingDialog {
                 dialog.findViewById(R.id.dot2),
                 dialog.findViewById(R.id.dot3)
         };
+
+        Button btnCancel = dialog.findViewById(R.id.btnCancelLoading);
+
+        btnCancel.setOnClickListener(v -> {
+            dismiss();
+
+            if (onCancelListener != null) {
+                onCancelListener.onCancel();
+            }
+        });
+    }
+
+    public void setOnCancelListener(OnCancelListener listener) {
+        this.onCancelListener = listener;
     }
 
     public void show() {
         if (dialog.isShowing()) return;
+
         dialog.show();
         startDotsAnimation();
     }
 
     public void dismiss() {
         stopDotsAnimation();
+
         if (dialog.isShowing()) {
             dialog.dismiss();
         }
@@ -77,6 +104,7 @@ public class AiLoadingDialog {
                     PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 1.1f),
                     PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.7f, 1.1f)
             );
+
             animator.setDuration(500);
             animator.setStartDelay(i * 180L);
             animator.setRepeatCount(ValueAnimator.INFINITE);
@@ -91,6 +119,7 @@ public class AiLoadingDialog {
         for (ObjectAnimator animator : animators) {
             animator.cancel();
         }
+
         animators.clear();
     }
 }

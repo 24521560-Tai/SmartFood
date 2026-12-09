@@ -46,18 +46,8 @@
                 android:textSize="17sp"
                 android:textStyle="bold"/>
 
-            <!-- Thông báo -->
 
-            <ImageView
-                android:id="@+id/imgNotification"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@android:drawable/ic_popup_reminder"
-                android:contentDescription="Thông báo"
-                android:scaleType="centerInside"
-                android:layout_marginEnd="12dp"/>
-
-            <!-- AVATAR: GIỮ NGUYÊN ID CHO HOMFRAGMENT.JAVA -->
+            <!-- AVATAR: -->
 
             <ImageView
                 android:id="@+id/imgAvatar"
@@ -101,7 +91,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Hôm nay bạn muốn nấu món gì cùng căn bếp xanh?"
+                android:text="Hôm nay bạn muốn nấu món gì cùng Smartfood?"
                 android:textColor="#757575"
                 android:textSize="12sp"/>
 
@@ -286,34 +276,31 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="Sắp hết hạn"
                 android:textColor="#263238"
                 android:textSize="15sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txtExpiringBadge"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
+                android:layout_marginStart="8dp"
                 android:background="#FFDDDD"
                 android:gravity="center"
-                android:text="3"
+                android:text="0"
                 android:textColor="#C62828"
                 android:textSize="10sp"
                 android:textStyle="bold"/>
 
-            <TextView
-                android:id="@+id/txtViewAllExpiring"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="Xem tất cả ›"
-                android:textColor="#2E7D32"
-                android:textSize="11sp"
-                android:textStyle="bold"/>
+            <!-- Khoảng trống đẩy "Xem tất cả" sang sát phải -->
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
 
         </LinearLayout>
 
@@ -347,76 +334,9 @@
             app:cardCornerRadius="17dp"
             app:cardElevation="2dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="11dp">
-
-                <!-- Nội dung giới thiệu -->
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Gợi ý món ăn cho bạn"
-                            android:textColor="#216B35"
-                            android:textSize="14sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:text="Khám phá món ngon từ những thực phẩm đang có trong kho của bạn."
-                            android:textColor="#607D65"
-                            android:textSize="10sp"/>
-
-                    </LinearLayout>
 
 
-                    <!-- Ảnh minh họa món ăn -->
 
-                    <ImageView
-                        android:id="@+id/imgRecipe"
-                        android:layout_width="82dp"
-                        android:layout_height="76dp"
-                        android:layout_marginStart="8dp"
-                        android:background="#D1E9D3"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/food_decor"
-                        android:contentDescription="Ảnh minh họa món ăn"
-                        />
-
-                </LinearLayout>
-
-
-                <!-- Nút xem gợi ý -->
-
-                <TextView
-                    android:id="@+id/txtViewRecipe"
-                    android:layout_width="match_parent"
-                    android:layout_height="38dp"
-                    android:layout_marginTop="10dp"
-                    android:background="#2E7D32"
-                    android:gravity="center"
-                    android:text="Xem gợi ý món ăn  ›"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
-
-            </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
 

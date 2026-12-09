@@ -1,5 +1,7 @@
+
 package com.example.androidapp.activity;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -20,16 +22,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.androidapp.R;
 import com.example.androidapp.adapter.FoodSelectAdapter;
 import com.example.androidapp.api.ApiClient;
+import com.example.androidapp.api.AiRecipeApi;
 import com.example.androidapp.api.FoodInventoryApi;
 import com.example.androidapp.model.FoodItemResponse;
+import com.example.androidapp.model.ai.AiRecipeResponse;
+import com.example.androidapp.model.ai.CustomRecipeRequest;
+import com.example.androidapp.model.ai.InventoryRecipeRequest;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.gson.Gson;
 
 import java.text.Normalizer;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -47,7 +53,11 @@ public class AiFragment extends Fragment {
     private MaterialButton btnTabDescribe, btnTabPick;
     private View layoutDescribe, layoutPick;
 
-    // Tab "Tự chọn nguyên liệu"
+    // Tab nhập mô tả
+    private TextInputEditText etDescription;
+    private MaterialButton btnSuggest;
+
+    // Tab chọn nguyên liệu
     private RecyclerView rvFoodSelect;
     private TextView tvEmptyFood, tvSelectedCount;
     private TextInputEditText etSearchFood;
@@ -56,12 +66,12 @@ public class AiFragment extends Fragment {
 
     private FoodSelectAdapter adapter;
 
-    // Toàn bộ thực phẩm trong kho (chưa lọc)
     private final List<FoodItemResponse> allFoods = new ArrayList<>();
 
-    // Điều kiện lọc hiện tại
-    private String currentCategory = "";  // rỗng = Tất cả
+    private String currentCategory = "";
     private String currentKeyword = "";
+
+    private AiLoadingDialog loadingDialog;
 
     public AiFragment() {
         super();
@@ -69,14 +79,19 @@ public class AiFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+
         return inflater.inflate(R.layout.fragment_ai_suggest, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(
+            @NonNull View view,
+            @Nullable Bundle savedInstanceState) {
+
         super.onViewCreated(view, savedInstanceState);
 
         bindViews(view);
@@ -84,38 +99,29 @@ public class AiFragment extends Fragment {
         btnTabDescribe.setOnClickListener(v -> showDescribeTab());
         btnTabPick.setOnClickListener(v -> showPickTab());
 
+        // Nút gợi ý ở tab nhập mô tả
+        btnSuggest.setOnClickListener(v -> suggestCustomRecipe());
+
+        // Nút gợi ý ở tab chọn nguyên liệu
+        btnSuggestPick.setOnClickListener(v -> suggestInventoryRecipe());
+
         setupFoodList();
         setupSearch();
         setupCategoryChips();
 
-        btnSuggestPick.setOnClickListener(v -> {
-            int count = adapter.getSelectedCount();
-
-            if (count == 0) {
-                Toast.makeText(requireContext(),
-                        "Vui lòng chọn ít nhất 1 nguyên liệu",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // TODO: bước sau sẽ gửi adapter.getSelectedItems() lên API gợi ý
-            Toast.makeText(requireContext(),
-                    "Đã chọn " + count + " nguyên liệu",
-                    Toast.LENGTH_SHORT).show();
-        });
-
-        // Mặc định mở tab "Nhập mô tả"
         showDescribeTab();
-
-        // Lấy thực phẩm trong kho
         loadFoodItems();
     }
 
     private void bindViews(View view) {
         btnTabDescribe = view.findViewById(R.id.btnTabDescribe);
         btnTabPick = view.findViewById(R.id.btnTabPick);
+
         layoutDescribe = view.findViewById(R.id.layoutDescribe);
         layoutPick = view.findViewById(R.id.layoutPick);
+
+        etDescription = view.findViewById(R.id.etDescription);
+        btnSuggest = view.findViewById(R.id.btnSuggest);
 
         rvFoodSelect = view.findViewById(R.id.rvFoodSelect);
         tvEmptyFood = view.findViewById(R.id.tvEmptyFood);
@@ -125,11 +131,12 @@ public class AiFragment extends Fragment {
         btnSuggestPick = view.findViewById(R.id.btnSuggestPick);
     }
 
-    // ===== Chuyển tab =====
+    // ==================== CHUYỂN TAB ====================
 
     private void showDescribeTab() {
         layoutDescribe.setVisibility(View.VISIBLE);
         layoutPick.setVisibility(View.GONE);
+
         setTabSelected(btnTabDescribe, true);
         setTabSelected(btnTabPick, false);
     }
@@ -137,6 +144,7 @@ public class AiFragment extends Fragment {
     private void showPickTab() {
         layoutDescribe.setVisibility(View.GONE);
         layoutPick.setVisibility(View.VISIBLE);
+
         setTabSelected(btnTabDescribe, false);
         setTabSelected(btnTabPick, true);
     }
@@ -151,7 +159,217 @@ public class AiFragment extends Fragment {
         }
     }
 
-    // ===== Danh sách nguyên liệu =====
+    // ==================== GỢI Ý MÓN ĂN ====================
+
+    /**
+     * Chế độ nhập mô tả:
+     * POST api/AiRecipe/custom
+     */
+    private void suggestCustomRecipe() {
+        String prompt = etDescription.getText() == null
+                ? ""
+                : etDescription.getText().toString().trim();
+
+        if (prompt.isEmpty()) {
+            etDescription.setError("Vui lòng nhập mô tả món ăn");
+            etDescription.requestFocus();
+            return;
+        }
+
+        if (!isAdded()) return;
+
+        AiRecipeApi api = ApiClient.getAiRecipeApi(requireContext());
+
+        CustomRecipeRequest request = new CustomRecipeRequest(prompt);
+
+        showLoading();
+
+        api.suggestCustom(request).enqueue(new Callback<AiRecipeResponse>() {
+            @Override
+            public void onResponse(
+                    Call<AiRecipeResponse> call,
+                    Response<AiRecipeResponse> response) {
+
+                dismissLoading();
+
+                if (!isAdded()) return;
+
+                if (response.isSuccessful() && response.body() != null) {
+                    openResultScreen(
+                            response.body(),
+                            "custom",
+                            prompt,
+                            null
+                    );
+                } else {
+                    showApiError(response);
+                }
+            }
+
+            @Override
+            public void onFailure(
+                    Call<AiRecipeResponse> call,
+                    Throwable t) {
+
+                dismissLoading();
+
+                if (!isAdded()) return;
+
+                Toast.makeText(
+                        requireContext(),
+                        "Không thể kết nối đến máy chủ: " + t.getMessage(),
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+    }
+
+    /**
+     * Chế độ chọn nguyên liệu trong kho:
+     * POST api/AiRecipe/inventory
+     */
+    private void suggestInventoryRecipe() {
+        List<FoodItemResponse> selectedFoods = adapter.getSelectedItems();
+
+        if (selectedFoods == null || selectedFoods.isEmpty()) {
+            Toast.makeText(
+                    requireContext(),
+                    "Vui lòng chọn ít nhất 1 nguyên liệu",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        // Lấy ID của các thực phẩm đã chọn
+        ArrayList<Integer> foodItemIds = new ArrayList<>();
+
+        for (FoodItemResponse food : selectedFoods) {
+            foodItemIds.add(food.getId());
+        }
+
+        if (!isAdded()) return;
+
+        AiRecipeApi api = ApiClient.getAiRecipeApi(requireContext());
+
+        InventoryRecipeRequest request =
+                new InventoryRecipeRequest(foodItemIds);
+
+        showLoading();
+
+        api.suggestFromInventory(request).enqueue(new Callback<AiRecipeResponse>() {
+            @Override
+            public void onResponse(
+                    Call<AiRecipeResponse> call,
+                    Response<AiRecipeResponse> response) {
+
+                dismissLoading();
+
+                if (!isAdded()) return;
+
+                if (response.isSuccessful() && response.body() != null) {
+                    openResultScreen(
+                            response.body(),
+                            "inventory",
+                            null,
+                            foodItemIds
+                    );
+                } else {
+                    showApiError(response);
+                }
+            }
+
+            @Override
+            public void onFailure(
+                    Call<AiRecipeResponse> call,
+                    Throwable t) {
+
+                dismissLoading();
+
+                if (!isAdded()) return;
+
+                Toast.makeText(
+                        requireContext(),
+                        "Không thể kết nối đến máy chủ: " + t.getMessage(),
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+    }
+
+    /**
+     * Chuyển toàn bộ kết quả AI sang AiResultActivity.
+     * Lưu cả ingredients và steps trong JSON để màn hình chi tiết
+     * có thể sử dụng lại dữ liệu này.
+     */
+    private void openResultScreen(
+            AiRecipeResponse recipe,
+            String mode,
+            String prompt,
+            ArrayList<Integer> foodItemIds) {
+
+        if (!isAdded() || recipe == null) return;
+
+        String recipeJson = new Gson().toJson(recipe);
+
+        Intent intent = new Intent(
+                requireContext(),
+                AiResultActivity.class
+        );
+
+        intent.putExtra("recipeJson", recipeJson);
+        intent.putExtra("requestMode", mode);
+
+        if (prompt != null) {
+            intent.putExtra("customPrompt", prompt);
+        }
+
+        if (foodItemIds != null) {
+            intent.putIntegerArrayListExtra("foodItemIds", foodItemIds);
+        }
+
+        startActivity(intent);
+    }
+
+    private void showLoading() {
+        if (!isAdded()) return;
+
+        if (loadingDialog == null) {
+            loadingDialog = new AiLoadingDialog(requireContext());
+        }
+
+        if (!loadingDialog.isShowing()) {
+            loadingDialog.show();
+        }
+    }
+
+    private void dismissLoading() {
+        if (loadingDialog != null && loadingDialog.isShowing()) {
+            loadingDialog.dismiss();
+        }
+    }
+
+    private void showApiError(Response<AiRecipeResponse> response) {
+        String message = "Không thể tạo món ăn. HTTP " + response.code();
+
+        try {
+            if (response.errorBody() != null) {
+                String errorBody = response.errorBody().string();
+
+                if (!errorBody.isEmpty()) {
+                    message += "\n" + errorBody;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
+        Toast.makeText(
+                requireContext(),
+                message,
+                Toast.LENGTH_LONG
+        ).show();
+    }
+
+    // ==================== DANH SÁCH NGUYÊN LIỆU ====================
 
     private void setupFoodList() {
         adapter = new FoodSelectAdapter(count -> updateSelectedCount(count));
@@ -167,7 +385,6 @@ public class AiFragment extends Fragment {
     }
 
     private void loadFoodItems() {
-
         FoodInventoryApi api = ApiClient
                 .getRetrofit(requireContext())
                 .create(FoodInventoryApi.class);
@@ -216,16 +433,18 @@ public class AiFragment extends Fragment {
         );
     }
 
-    // ===== Tìm kiếm + lọc danh mục =====
+    // ==================== TÌM KIẾM + LỌC DANH MỤC ====================
 
     private void setupSearch() {
         etSearchFood.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            public void beforeTextChanged(
+                    CharSequence s, int start, int count, int after) {
             }
 
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            public void onTextChanged(
+                    CharSequence s, int start, int before, int count) {
             }
 
             @Override
@@ -249,13 +468,13 @@ public class AiFragment extends Fragment {
                     } else {
                         currentCategory = chip.getText().toString();
                     }
+
                     applyFilter();
                 });
             }
         }
     }
 
-    // Lọc allFoods: bỏ thực phẩm quá hạn, rồi lọc theo danh mục + từ khóa
     private void applyFilter() {
         List<FoodItemResponse> filtered = new ArrayList<>();
 
@@ -264,7 +483,6 @@ public class AiFragment extends Fragment {
 
         for (FoodItemResponse food : allFoods) {
 
-            // AI chỉ gợi ý từ thực phẩm còn hạn
             if (isExpired(food)) {
                 continue;
             }
@@ -283,17 +501,20 @@ public class AiFragment extends Fragment {
         adapter.setItems(filtered);
 
         tvEmptyFood.setText("Không có thực phẩm còn hạn phù hợp");
-        tvEmptyFood.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+        tvEmptyFood.setVisibility(
+                filtered.isEmpty() ? View.VISIBLE : View.GONE
+        );
     }
 
-    // true nếu hạn sử dụng đã qua (trước hôm nay).
+    // true nếu hạn sử dụng đã qua trước hôm nay.
     // Không đọc được hạn thì coi như chưa quá hạn.
     private boolean isExpired(FoodItemResponse food) {
         try {
             String date = food.getExpiryDate().substring(0, 10);
             LocalDate expiryDate = LocalDate.parse(date);
-            long days = ChronoUnit.DAYS.between(LocalDate.now(), expiryDate);
-            return days < 0;
+
+            return expiryDate.isBefore(LocalDate.now());
+
         } catch (Exception e) {
             return false;
         }
@@ -304,11 +525,21 @@ public class AiFragment extends Fragment {
         if (text == null) return "";
 
         String result = Normalizer.normalize(
-                text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
+                text.toLowerCase(Locale.ROOT),
+                Normalizer.Form.NFD
+        );
 
         return result
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
                 .replace('đ', 'd')
                 .trim();
+    }
+
+    @Override
+    public void onDestroyView() {
+        dismissLoading();
+        loadingDialog = null;
+
+        super.onDestroyView();
     }
 }

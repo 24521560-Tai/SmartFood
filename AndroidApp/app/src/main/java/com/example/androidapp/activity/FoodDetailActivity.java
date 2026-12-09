@@ -21,6 +21,9 @@ import retrofit2.Callback;
 import retrofit2.Response;
 import com.example.androidapp.R;
 import androidx.appcompat.app.AlertDialog;
+import android.content.Intent;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 public class FoodDetailActivity extends AppCompatActivity {
 
@@ -28,21 +31,42 @@ public class FoodDetailActivity extends AppCompatActivity {
     private TextView txtFoodName, txtCategory;
     private TextView txtQuantity, txtExpiryDate;
     private TextView txtBarcode, txtAddedAt, txtNote;
-
+    private ActivityResultLauncher<Intent> editFoodLauncher;
     private ImageButton btnBack;
     private Button btnEdit, btnDelete;
     private int foodId;
     private static final String IMAGE_BASE_URL =
-            "http://20.39.193.144:5000";
+            "http://10.0.120.128:5222";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_food_detail);
 
+        editFoodLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK) {
+                        // Tải lại thông tin thực phẩm sau khi chỉnh sửa
+                        loadFoodDetail(foodId);
+
+                        // Báo cho màn hình trước đó biết dữ liệu đã thay đổi
+                        setResult(RESULT_OK);
+                    }
+                }
+        );
         // 1. Ánh xạ các thành phần giao diện
         initViews();
+        btnEdit.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    FoodDetailActivity.this,
+                    EditFoodActivity.class
+            );
 
+            intent.putExtra("food_id", foodId);
+
+            editFoodLauncher.launch(intent);
+        });
         // 2. Xử lý nút quay lại
         btnBack.setOnClickListener(v -> finish());
 

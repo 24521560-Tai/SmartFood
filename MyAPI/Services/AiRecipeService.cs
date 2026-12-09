@@ -584,6 +584,9 @@ namespace MyAPI.Services
 
             await _context.SaveChangesAsync(cancellationToken);
 
+            response.Id = recipe.Id;
+            response.IsFavorite = recipe.IsFavorite;
+
             return response;
         }
 
@@ -700,12 +703,15 @@ namespace MyAPI.Services
 
             return new AiRecipeResponse
             {
+                Id = recipe.Id,
+                IsFavorite = recipe.IsFavorite,
                 RecipeName = recipe.RecipeName,
                 Description = recipe.Description ?? "",
                 Servings = recipe.Servings,
                 Difficulty = recipe.Difficulty.ToString(),
                 PreparationTime = recipe.PreparationTime,
                 CookingTime = recipe.CookingTime,
+               
 
                 Ingredients = recipe.Ingredients.Select(x =>
                     new AiRecipeIngredientResponse

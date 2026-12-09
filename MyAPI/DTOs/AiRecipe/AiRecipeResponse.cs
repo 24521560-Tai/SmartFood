@@ -2,6 +2,8 @@
 {
     public class AiRecipeResponse
     {
+        public int Id { get; set; }
+        public bool IsFavorite { get; set; }
         public string RecipeName { get; set; } = null!;
         public string Description { get; set; } = null!;
         public int Servings { get; set; }

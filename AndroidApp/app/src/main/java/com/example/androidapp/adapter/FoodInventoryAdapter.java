@@ -17,7 +17,7 @@ import com.bumptech.glide.Glide;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-
+import com.example.androidapp.api.ApiClient;
 public class FoodInventoryAdapter
         extends RecyclerView.Adapter<FoodInventoryAdapter.FoodViewHolder> {
 
@@ -114,7 +114,7 @@ public class FoodInventoryAdapter
 
             // Đường dẫn ảnh lưu trên Backend
             if (imageUrl.startsWith("/")) {
-                imageUrl = "http://10.0.203.144:5222" + imageUrl;
+                imageUrl = ApiClient.BASE_URL + imageUrl.substring(1);
             }
 
             Glide.with(holder.itemView.getContext())

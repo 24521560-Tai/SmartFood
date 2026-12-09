@@ -56,7 +56,7 @@ public class HomeFragment extends Fragment {
     private View layoutExpiringWarning;
     private TextView txtExpiringCount;
     private TextView btnPriorityFood;
-
+    private TextView txtExpiringBadge;
     // RecyclerView
     private RecyclerView recyclerExpiringFoods;
     private FoodInventoryAdapter foodAdapter;
@@ -103,7 +103,8 @@ public class HomeFragment extends Fragment {
 
         txtExpiringCount =
                 view.findViewById(R.id.txtExpiringCount);
-
+        txtExpiringBadge =
+                view.findViewById(R.id.txtExpiringBadge);
         btnPriorityFood =
                 view.findViewById(R.id.btnPriorityFood);
 
@@ -471,8 +472,13 @@ public class HomeFragment extends Fragment {
 
     private void updateExpiringWarning(int expiringCount) {
 
-        // Luôn hiển thị ô cảnh báo
+        // Luôn hiển thị khu vực cảnh báo
         layoutExpiringWarning.setVisibility(View.VISIBLE);
+
+        // Cập nhật số lượng trên Badge
+        // Luôn hiển thị Badge, kể cả khi số lượng bằng 0
+        txtExpiringBadge.setText(String.valueOf(expiringCount));
+        txtExpiringBadge.setVisibility(View.VISIBLE);
 
         if (expiringCount == 0) {
 

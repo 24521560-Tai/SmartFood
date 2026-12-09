@@ -298,7 +298,6 @@ D:\SmartFood\MyAPI\obj\Debug\net8.0\staticwebassets.build.json
 D:\SmartFood\MyAPI\obj\Debug\net8.0\staticwebassets.build.json.cache
 D:\SmartFood\MyAPI\obj\Debug\net8.0\staticwebassets.development.json
 D:\SmartFood\MyAPI\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-D:\SmartFood\MyAPI\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 D:\SmartFood\MyAPI\obj\Debug\net8.0\MyAPI.csproj.Up2Date
 D:\SmartFood\MyAPI\obj\Debug\net8.0\MyAPI.dll
 D:\SmartFood\MyAPI\obj\Debug\net8.0\refint\MyAPI.dll
@@ -307,3 +306,10 @@ D:\SmartFood\MyAPI\obj\Debug\net8.0\MyAPI.genruntimeconfig.cache
 D:\SmartFood\MyAPI\obj\Debug\net8.0\ref\MyAPI.dll
 D:\SmartFood\MyAPI\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
 D:\SmartFood\MyAPI\bin\Debug\net8.0\MyAPI.staticwebassets.runtime.json
+D:\SmartFood\MyAPI\bin\Debug\net8.0\publish\web.config
+D:\SmartFood\MyAPI\bin\Debug\net8.0\publish\appsettings.Development.json
+D:\SmartFood\MyAPI\bin\Debug\net8.0\publish\appsettings.json
+D:\SmartFood\MyAPI\bin\Debug\net8.0\publish\MyAPI.deps.json
+D:\SmartFood\MyAPI\bin\Debug\net8.0\publish\MyAPI.runtimeconfig.json
+D:\SmartFood\MyAPI\bin\Debug\net8.0\publish\MyAPI.staticwebassets.endpoints.json
+D:\SmartFood\MyAPI\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

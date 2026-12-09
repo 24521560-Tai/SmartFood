@@ -69,17 +69,7 @@
                 android:clipToPadding="false"
                 android:overScrollMode="never" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAllCategories"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="8dp"
-                android:contentDescription="Xem tất cả danh mục"
-                android:text="☰"
-                android:textSize="20sp"
-                android:textColor="#2E7D32"
-                app:backgroundTint="#E8F5E9"
-                app:cornerRadius="12dp" />
+
 
         </LinearLayout>
 

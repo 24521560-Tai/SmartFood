@@ -2,6 +2,8 @@ package com.example.androidapp.api;
 
 import android.content.Context;
 
+import java.util.concurrent.TimeUnit;
+
 import okhttp3.OkHttpClient;
 
 import retrofit2.Retrofit;
@@ -10,7 +12,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class ApiClient {
 
     public static final String BASE_URL =
-            "http://10.0.203.144:5222/";
+            "http://10.0.120.128:5222/";
 
     private static Retrofit retrofit;
 
@@ -27,9 +29,13 @@ public class ApiClient {
 
 
             // Tạo OkHttpClient
+            // Tạo OkHttpClient
             OkHttpClient okHttpClient =
                     new OkHttpClient.Builder()
                             .addInterceptor(authInterceptor)
+                            .connectTimeout(30, TimeUnit.SECONDS)
+                            .readTimeout(5, TimeUnit.MINUTES)
+                            .writeTimeout(30, TimeUnit.SECONDS)
                             .build();
 
 
@@ -64,5 +70,8 @@ public class ApiClient {
 
     public static BarcodeApi getBarcodeApi(Context context) {
         return getRetrofit(context).create(BarcodeApi.class);
+    }
+    public static AiRecipeApi getAiRecipeApi(Context context) {
+        return getRetrofit(context).create(AiRecipeApi.class);
     }
 }

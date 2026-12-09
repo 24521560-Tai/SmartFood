@@ -285,12 +285,16 @@
                     app:boxCornerRadiusTopEnd="12dp"
                     app:boxCornerRadiusTopStart="12dp">
 
+
                     <AutoCompleteTextView
                         android:id="@+id/actUnit"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="none"
-                        android:focusable="false" />
+                        android:inputType="text"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:completionThreshold="1" />
+
 
                 </com.google.android.material.textfield.TextInputLayout>
 
