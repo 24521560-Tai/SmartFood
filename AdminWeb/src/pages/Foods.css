@@ -236,3 +236,29 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Thông báo thao tác ===== */
+.foods-message {
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.foods-message.success {
+  background: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  color: #2e7d32;
+}
+
+.foods-message.error {
+  background: #ffebee;
+  border: 1px solid #ffcdd2;
+  color: #c62828;
+}
+
+/* Trạng thái đang xóa */
+.foods-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

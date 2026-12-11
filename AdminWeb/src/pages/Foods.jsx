@@ -27,6 +27,8 @@ function Foods() {
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [deletingFoodId, setDeletingFoodId] = useState(null)
+
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
 
@@ -83,12 +85,14 @@ function Foods() {
   function openAddForm() {
     setEditingFood(null)
     setFormOpen(true)
+    setError('')
     setSuccessMessage('')
   }
 
   function openEditForm(food) {
     setEditingFood(food)
     setFormOpen(true)
+    setError('')
     setSuccessMessage('')
   }
 
@@ -124,9 +128,8 @@ function Foods() {
 
         setSuccessMessage('Cập nhật thực phẩm thành công.')
       } else {
-        const response = await api.post('/api/admin/foods', data)
+        await api.post('/api/admin/foods', data)
 
-        // Tải lại danh sách để nhận ID và thông tin mới nhất từ Backend
         const foodsResponse = await api.get('/api/admin/foods')
         setFoods(foodsResponse.data)
 
@@ -152,6 +155,68 @@ function Foods() {
       throw new Error('Không thể lưu thực phẩm. Vui lòng thử lại.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  // Xóa thực phẩm
+  async function handleDeleteFood(food) {
+    setError('')
+    setSuccessMessage('')
+
+    const confirmed = window.confirm(
+      `Bạn có chắc chắn muốn xóa thực phẩm này?\n\n` +
+      `Tên: ${food.name}\n` +
+      `Mã vạch: ${food.barcode || 'Không có'}\n\n` +
+      `CẢNH BÁO:\n` +
+      `Thực phẩm này sẽ bị xóa khỏi danh mục gốc và toàn bộ kho của những người dùng đang lưu thực phẩm này.\n` +
+      `Dữ liệu số lượng, hạn sử dụng và ghi chú liên quan cũng sẽ bị xóa.\n\n` +
+      `Thao tác này không thể hoàn tác.`
+    )
+
+    if (!confirmed) return
+
+    try {
+      setDeletingFoodId(food.id)
+
+      const response = await api.delete(`/api/admin/foods/${food.id}`)
+
+      // Cập nhật danh sách ngay sau khi xóa thành công
+      setFoods((current) =>
+        current.filter((item) => item.id !== food.id)
+      )
+
+      const deletedCount = response.data?.deletedFoodItemCount ?? 0
+
+      setSuccessMessage(
+        `Đã xóa thực phẩm "${food.name}" thành công. ` +
+        `Đã xóa ${deletedCount} bản ghi trong kho người dùng.`
+      )
+    } catch (err) {
+      console.error('Lỗi xóa thực phẩm:', err)
+
+      const status = err.response?.status
+
+      if (status === 401) {
+        setError('Phiên đăng nhập không hợp lệ hoặc đã hết hạn.')
+      } else if (status === 403) {
+        setError('Bạn không có quyền thực hiện thao tác này.')
+      } else if (status === 404) {
+        setError('Thực phẩm không tồn tại hoặc đã bị xóa.')
+      } else if (status === 409) {
+        setError(
+          typeof err.response.data === 'string'
+            ? err.response.data
+            : 'Không thể xóa thực phẩm do dữ liệu liên quan.'
+        )
+      } else {
+        setError(
+          typeof err.response?.data === 'string'
+            ? err.response.data
+            : 'Không thể xóa thực phẩm. Vui lòng thử lại.'
+        )
+      }
+    } finally {
+      setDeletingFoodId(null)
     }
   }
 
@@ -188,13 +253,13 @@ function Foods() {
 
       {/* Thông báo */}
       {error && (
-        <div className="foods-empty">
+        <div className="foods-message error">
           {error}
         </div>
       )}
 
       {successMessage && (
-        <div className="foods-empty">
+        <div className="foods-message success">
           {successMessage}
         </div>
       )}
@@ -296,6 +361,7 @@ function Foods() {
                         type="button"
                         className="foods-action-btn"
                         title="Sửa"
+                        disabled={deletingFoodId === food.id}
                         onClick={() => openEditForm(food)}
                       >
                         <Pencil size={16} />
@@ -304,8 +370,9 @@ function Foods() {
                       <button
                         type="button"
                         className="foods-action-btn danger"
-                        title="Chưa hỗ trợ xóa"
-                        disabled
+                        title="Xóa thực phẩm"
+                        disabled={deletingFoodId === food.id}
+                        onClick={() => handleDeleteFood(food)}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -320,6 +387,12 @@ function Foods() {
         {loading && (
           <div className="foods-empty">
             Đang tải danh sách thực phẩm...
+          </div>
+        )}
+
+        {!loading && error && foods.length === 0 && (
+          <div className="foods-empty">
+            {error}
           </div>
         )}
 

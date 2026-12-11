@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { X, Apple } from 'lucide-react'
 import './UserInventoryDrawer.css'
-
+import UserAvatar from './UserAvatar'
 const STATUS_LABELS = {
   fresh: 'Còn hạn',
   expiring: 'Sắp hết hạn',
@@ -70,14 +70,11 @@ function UserInventoryDrawer({
       >
         <div className="drawer-header">
           <div className="drawer-user">
-            <div className="drawer-avatar">
-              {(user.username || '?')
-                .trim()
-                .split(' ')
-                .pop()
-                .charAt(0)
-                .toUpperCase()}
-            </div>
+            <UserAvatar
+              avatar={user.avatar}
+              username={user.username}
+              className="drawer-avatar"
+              />
 
             <div>
               <h2 className="drawer-user-name">

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyAPI.Database;
 using MyAPI.DTO;
+using System.Security.Claims;
 
 namespace MyAPI.Controllers
 {
@@ -30,6 +31,7 @@ namespace MyAPI.Controllers
                     Username = u.Username,
                     Email = u.Email,
                     Role = u.Role,
+                    Avatar = u.Avatar,
                     CreatedAt = u.CreatedAt,
 
                     // Đếm số bản ghi FoodItems thuộc người dùng
@@ -95,5 +97,52 @@ namespace MyAPI.Controllers
 
             return Ok(foodItems);
         }
+
+        // DELETE: api/admin/users/{userId}
+        [HttpDelete("{userId}")]
+        public async Task<IActionResult> DeleteUser(int userId)
+        {
+            // Lấy ID của Admin đang đăng nhập từ JWT
+            var currentAdminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(currentAdminId, out var adminId))
+            {
+                return Unauthorized("Không xác định được tài khoản quản trị.");
+            }
+
+            // Không cho phép Admin tự xóa tài khoản của mình
+            if (userId == adminId)
+            {
+                return BadRequest("Bạn không thể xóa tài khoản đang đăng nhập.");
+            }
+
+            // Tìm người dùng cần xóa
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+            {
+                return NotFound("Không tìm thấy người dùng.");
+            }
+
+            try
+            {
+                _context.Users.Remove(user);
+                await _context.SaveChangesAsync();
+
+                return Ok(new
+                {
+                    message = "Xóa người dùng thành công.",
+                    userId = userId
+                });
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(
+                    "Không thể xóa người dùng vì vẫn còn dữ liệu liên quan chưa được xử lý."
+                );
+            }
+        }
+
     }
 }

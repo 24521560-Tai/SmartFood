@@ -175,5 +175,62 @@ namespace MyAPI.Controllers
                 imageSource = food.ImageSource
             });
         }
+
+
+        // DELETE: api/admin/foods/{id}
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteFood(int id)
+        {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                // 1. Tìm thực phẩm cần xóa
+                var food = await _context.Foods
+                    .FirstOrDefaultAsync(f => f.Id == id);
+
+                if (food == null)
+                {
+                    return NotFound("Không tìm thấy thực phẩm.");
+                }
+
+                // 2. Xóa tất cả thực phẩm trong kho người dùng
+                // có liên kết với Food đang xóa
+                var deletedFoodItemCount = await _context.FoodItems
+                    .Where(fi => fi.FoodId == id)
+                    .ExecuteDeleteAsync();
+
+                // 3. Xóa thực phẩm gốc
+                _context.Foods.Remove(food);
+
+                await _context.SaveChangesAsync();
+
+                // 4. Xác nhận transaction
+                await transaction.CommitAsync();
+
+                return Ok(new
+                {
+                    message = "Xóa thực phẩm thành công.",
+                    foodId = id,
+                    foodName = food.Name,
+                    deletedFoodItemCount
+                });
+            }
+            catch (DbUpdateException)
+            {
+                await transaction.RollbackAsync();
+
+                return Conflict(
+                    "Không thể xóa thực phẩm do dữ liệu đang được sử dụng ở nơi khác."
+                );
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
     }
 }
