@@ -36,7 +36,7 @@ public class FoodDetailActivity extends AppCompatActivity {
     private Button btnEdit, btnDelete;
     private int foodId;
     private static final String IMAGE_BASE_URL =
-            "http://10.0.120.128:5222";
+            "http://157.66.100.39:5222";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
