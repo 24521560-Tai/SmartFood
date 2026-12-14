@@ -165,13 +165,17 @@ public class AiFragment extends Fragment {
      * Chế độ nhập mô tả:
      * POST api/AiRecipe/custom
      */
+
     private void suggestCustomRecipe() {
         String prompt = etDescription.getText() == null
                 ? ""
                 : etDescription.getText().toString().trim();
 
-        if (prompt.isEmpty()) {
-            etDescription.setError("Vui lòng nhập mô tả món ăn");
+        // Kiểm tra nội dung trước khi gọi API
+        String validationError = validateAiPrompt(prompt);
+
+        if (validationError != null) {
+            etDescription.setError(validationError);
             etDescription.requestFocus();
             return;
         }
@@ -223,6 +227,7 @@ public class AiFragment extends Fragment {
             }
         });
     }
+
 
     /**
      * Chế độ chọn nguyên liệu trong kho:
@@ -294,6 +299,60 @@ public class AiFragment extends Fragment {
                 ).show();
             }
         });
+    }
+
+
+    private String validateAiPrompt(String prompt) {
+        if (prompt == null || prompt.trim().isEmpty()) {
+            return "Vui lòng nhập mô tả món ăn.";
+        }
+
+        String text = prompt.trim();
+
+        // Kiểm tra độ dài tối thiểu 20 ký tự
+        int length = text.codePointCount(0, text.length());
+
+        if (length < 15) {
+            return "Yêu cầu quá ngắn. Vui lòng mô tả đầy đủ hơn.";
+        }
+
+
+// Tách câu thành các từ và kiểm tra độ dài
+        String[] words = text.split("\\s+");
+
+        for (String word : words) {
+            if (word.codePointCount(0, word.length()) >= 6) {
+                return "Nội dung không hợp lệ";
+            }
+        }
+
+
+        // Phải chứa ít nhất một chữ cái
+        if (!text.matches("(?s).*\\p{L}.*")) {
+            return "Nội dung không hợp lệ. Vui lòng nhập bằng chữ.";
+        }
+
+        // Loại bỏ khoảng trắng để kiểm tra nội dung lặp ký tự
+        String compact = text.replaceAll("\\s+", "");
+
+        int[] characters = compact.codePoints().toArray();
+
+        if (characters.length >= 10) {
+            boolean allSame = true;
+
+            for (int i = 1; i < characters.length; i++) {
+                if (characters[i] != characters[0]) {
+                    allSame = false;
+                    break;
+                }
+            }
+
+            if (allSame) {
+                return "Nội dung không hợp lệ. Vui lòng nhập lại.";
+            }
+        }
+
+        return null;
     }
 
     /**

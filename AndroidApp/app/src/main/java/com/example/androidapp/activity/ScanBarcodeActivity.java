@@ -41,7 +41,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 import androidx.camera.core.ExperimentalGetImage;
 import androidx.annotation.OptIn;
-
+import com.example.androidapp.utils.BarcodeAnalyzer;
 
 public class ScanBarcodeActivity extends AppCompatActivity {
 
@@ -49,7 +49,7 @@ public class ScanBarcodeActivity extends AppCompatActivity {
     private TextView txtScanStatus;
 
     private ExecutorService cameraExecutor;
-    private BarcodeScanner barcodeScanner;
+    private BarcodeAnalyzer barcodeAnalyzer;
     private TextView txtBarcode;
     private TextView txtFoodName;
     private TextView txtBrand;
@@ -58,8 +58,6 @@ public class ScanBarcodeActivity extends AppCompatActivity {
     private Button btnScanAgain;
 
     private BarcodeResponse currentFood;
-    private final AtomicBoolean isScanned =
-            new AtomicBoolean(false);
 
     private final ActivityResultLauncher<String> permissionLauncher =
             registerForActivityResult(
@@ -152,7 +150,16 @@ public class ScanBarcodeActivity extends AppCompatActivity {
 
         cameraExecutor = Executors.newSingleThreadExecutor();
 
-        barcodeScanner = BarcodeScanning.getClient();
+        barcodeAnalyzer = new BarcodeAnalyzer(barcode -> {
+
+            runOnUiThread(() -> {
+
+                txtScanStatus.setText("Đang tra cứu sản phẩm...");
+                txtBarcode.setText("Barcode: " + barcode);
+
+                lookupBarcode(barcode);
+            });
+        });
 
         if (ContextCompat.checkSelfPermission(
                 this, Manifest.permission.CAMERA)
@@ -187,7 +194,7 @@ public class ScanBarcodeActivity extends AppCompatActivity {
                                 )
                                 .build();
 
-                analysis.setAnalyzer(cameraExecutor, this::analyzeImage);
+                analysis.setAnalyzer(cameraExecutor, barcodeAnalyzer);
 
                 cameraProvider.unbindAll();
 
@@ -208,53 +215,6 @@ public class ScanBarcodeActivity extends AppCompatActivity {
         }, ContextCompat.getMainExecutor(this));
     }
 
-    @OptIn(markerClass = ExperimentalGetImage.class)
-    private void analyzeImage(@NonNull ImageProxy imageProxy) {
-
-        if (isScanned.get()) {
-            imageProxy.close();
-            return;
-        }
-
-        android.media.Image mediaImage = imageProxy.getImage();
-
-        if (mediaImage == null) {
-            imageProxy.close();
-            return;
-        }
-
-        InputImage image = InputImage.fromMediaImage(
-                mediaImage,
-                imageProxy.getImageInfo().getRotationDegrees()
-        );
-
-        barcodeScanner.process(image)
-                .addOnSuccessListener(barcodes -> {
-
-                    for (Barcode barcode : barcodes) {
-
-                        String value = barcode.getRawValue();
-
-                        if (value != null
-                                && !value.isEmpty()
-                                && isScanned.compareAndSet(false, true)) {
-
-                            runOnUiThread(() -> {
-                                txtScanStatus.setText("Đang tra cứu sản phẩm...");
-                                txtBarcode.setText("Barcode: " + value);
-
-                                lookupBarcode(value);
-                            });
-
-                            break;
-                        }
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    // Tiếp tục quét ở frame kế tiếp
-                })
-                .addOnCompleteListener(task -> imageProxy.close());
-    }
     private void lookupBarcode(String barcode) {
 
         BarcodeApi api = ApiClient.getBarcodeApi(this);
@@ -337,7 +297,7 @@ public class ScanBarcodeActivity extends AppCompatActivity {
 
         currentFood = null;
 
-        isScanned.set(false);
+        barcodeAnalyzer.reset();
 
         txtScanStatus.setText("Đang chờ quét Barcode...");
         txtBarcode.setText("Barcode: --");
@@ -352,8 +312,8 @@ public class ScanBarcodeActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
 
-        if (barcodeScanner != null) {
-            barcodeScanner.close();
+        if (barcodeAnalyzer != null) {
+            barcodeAnalyzer.close();
         }
 
         if (cameraExecutor != null) {
