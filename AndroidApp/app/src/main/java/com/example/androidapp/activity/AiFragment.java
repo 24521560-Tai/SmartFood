@@ -199,12 +199,30 @@ public class AiFragment extends Fragment {
                 if (!isAdded()) return;
 
                 if (response.isSuccessful() && response.body() != null) {
+
+                    AiRecipeResponse recipe = response.body();
+
+                    // AI từ chối yêu cầu
+                    if (!recipe.success) {
+                        Toast.makeText(
+                                requireContext(),
+                                recipe.message != null
+                                        ? recipe.message
+                                        : "SmartFood chỉ hỗ trợ gợi ý và hướng dẫn chế biến món ăn.",
+                                Toast.LENGTH_LONG
+                        ).show();
+
+                        return;
+                    }
+
+                    // AI trả về công thức hợp lệ
                     openResultScreen(
-                            response.body(),
+                            recipe,
                             "custom",
                             prompt,
                             null
                     );
+
                 } else {
                     showApiError(response);
                 }
@@ -272,12 +290,30 @@ public class AiFragment extends Fragment {
                 if (!isAdded()) return;
 
                 if (response.isSuccessful() && response.body() != null) {
+
+                    AiRecipeResponse recipe = response.body();
+
+                    // AI từ chối yêu cầu
+                    if (!recipe.success) {
+                        Toast.makeText(
+                                requireContext(),
+                                recipe.message != null
+                                        ? recipe.message
+                                        : "SmartFood chỉ hỗ trợ gợi ý và hướng dẫn chế biến món ăn.",
+                                Toast.LENGTH_LONG
+                        ).show();
+
+                        return;
+                    }
+
+                    // AI trả về công thức hợp lệ
                     openResultScreen(
-                            response.body(),
+                            recipe,
                             "inventory",
                             null,
                             foodItemIds
                     );
+
                 } else {
                     showApiError(response);
                 }

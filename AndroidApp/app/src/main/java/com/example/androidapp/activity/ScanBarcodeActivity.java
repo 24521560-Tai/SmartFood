@@ -1,47 +1,38 @@
 package com.example.androidapp.activity;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.widget.Toast;
+import android.util.Size;
+import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
-import androidx.camera.core.ImageProxy;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 
 import com.example.androidapp.R;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.mlkit.vision.barcode.BarcodeScanning;
-import com.google.mlkit.vision.barcode.BarcodeScanner;
-import com.google.mlkit.vision.barcode.common.Barcode;
-import com.google.mlkit.vision.common.InputImage;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 import com.example.androidapp.api.ApiClient;
 import com.example.androidapp.api.BarcodeApi;
 import com.example.androidapp.model.BarcodeResponse;
+import com.example.androidapp.utils.BarcodeAnalyzer;
+import com.google.common.util.concurrent.ListenableFuture;
 
-import android.content.Intent;
-import android.view.View;
-import android.widget.Button;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import androidx.camera.core.ExperimentalGetImage;
-import androidx.annotation.OptIn;
-import com.example.androidapp.utils.BarcodeAnalyzer;
 
 public class ScanBarcodeActivity extends AppCompatActivity {
 
@@ -189,6 +180,8 @@ public class ScanBarcodeActivity extends AppCompatActivity {
 
                 ImageAnalysis analysis =
                         new ImageAnalysis.Builder()
+                                // Khung hình nét hơn (~1280x720) để thuật toán đọc vạch dễ hơn
+                                .setTargetResolution(new Size(1280, 720))
                                 .setBackpressureStrategy(
                                         ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
                                 )
@@ -293,6 +286,7 @@ public class ScanBarcodeActivity extends AppCompatActivity {
                     }
                 });
     }
+
     private void resetScanner() {
 
         currentFood = null;

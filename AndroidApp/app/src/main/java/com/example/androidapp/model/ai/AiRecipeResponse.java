@@ -3,6 +3,8 @@ package com.example.androidapp.model.ai;
 import java.util.List;
 
 public class AiRecipeResponse {
+    public boolean success;
+    public String message;
     public int id;
     public boolean isFavorite;
     public String recipeName;

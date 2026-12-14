@@ -10,7 +10,8 @@
         public string Difficulty { get; set; } = null!;
         public int PreparationTime { get; set; }
         public int CookingTime { get; set; }
-
+        public bool Success { get; set; } = true;
+        public string? Message { get; set; }
         public List<AiRecipeIngredientResponse> Ingredients { get; set; } = new();
         public List<AiRecipeStepResponse> Steps { get; set; } = new();
     }
